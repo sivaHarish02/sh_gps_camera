@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,10 +57,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/viewer',
         name: 'viewer',
         pageBuilder: (context, state) {
-          final file = state.extra as File;
+          final initialIndex = state.extra as int? ?? 0;
           return CustomTransitionPage(
             key: state.pageKey,
-            child: MediaViewerScreen(file: file),
+            child: MediaViewerScreen(initialIndex: initialIndex),
             transitionsBuilder: (context, animation, secondaryAnimation, child) {
               return FadeTransition(opacity: animation, child: child);
             },

@@ -89,7 +89,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
 
   // ── Shutter animation ──────────────────────────────────────────────────────
   void _playShutter() {
-    _shutterController.forward(from: 0).then((_) => _shutterController.reverse());
+    _shutterController
+        .forward(from: 0)
+        .then((_) => _shutterController.reverse());
   }
 
   // ── Capture ────────────────────────────────────────────────────────────────
@@ -103,11 +105,11 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     // Capture overlay at 2× (high quality, fast)
     Uint8List? overlayBytes;
     try {
-      final boundary = _overlayKey.currentContext!.findRenderObject()
-          as RenderRepaintBoundary;
+      final boundary =
+          _overlayKey.currentContext!.findRenderObject()
+              as RenderRepaintBoundary;
       final ui.Image img = await boundary.toImage(pixelRatio: 2.0);
-      final ByteData? bd =
-          await img.toByteData(format: ui.ImageByteFormat.png);
+      final ByteData? bd = await img.toByteData(format: ui.ImageByteFormat.png);
       overlayBytes = bd?.buffer.asUint8List();
     } catch (e) {
       debugPrint('Overlay capture error: $e');
@@ -127,28 +129,42 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       if (saved != null) {
         await ref.read(galleryProvider.notifier).refresh();
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: const Row(children: [
-              Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
-              SizedBox(width: 8),
-              Text('Photo saved'),
-            ]),
-            backgroundColor: AppColors.success,
-            duration: const Duration(seconds: 2),
-            behavior: SnackBarBehavior.floating,
-            margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Row(
+                children: [
+                  Icon(
+                    Icons.check_circle_rounded,
+                    color: Colors.white,
+                    size: 18,
+                  ),
+                  SizedBox(width: 8),
+                  Text('Photo saved'),
+                ],
+              ),
+              backgroundColor: AppColors.success,
+              duration: const Duration(seconds: 2),
+              behavior: SnackBarBehavior.floating,
+              margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          );
         }
       } else {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: const Text('Save failed — please retry'),
-            backgroundColor: AppColors.error,
-            behavior: SnackBarBehavior.floating,
-            margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Text('Save failed — please retry'),
+              backgroundColor: AppColors.error,
+              behavior: SnackBarBehavior.floating,
+              margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          );
         }
       }
     } catch (e) {
@@ -181,62 +197,76 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
           Center(
             child: AspectRatio(
               aspectRatio: 3 / 4,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    // Camera preview
-                    GestureDetector(
-                      onScaleUpdate: (d) {
-                        if (d.scale == 1.0) return;
-                        final zoom = (cs.zoomLevel * d.scale)
-                            .clamp(cs.minZoomLevel, cs.maxZoomLevel);
-                        ref.read(cameraProvider.notifier).setZoomLevel(zoom);
-                      },
-                      onTapDown: (d) {
-                        final box = context.findRenderObject() as RenderBox;
-                        ref.read(cameraProvider.notifier).setFocusPoint(
-                              d,
-                              BoxConstraints(
-                                  maxWidth: box.size.width, maxHeight: box.size.height),
-                            );
-                      },
-                      child: CameraPreview(cs.controller!),
-                    ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  // Camera preview
+                  GestureDetector(
+                    onScaleUpdate: (d) {
+                      if (d.scale == 1.0) return;
+                      final zoom = (cs.zoomLevel * d.scale).clamp(
+                        cs.minZoomLevel,
+                        cs.maxZoomLevel,
+                      );
+                      ref.read(cameraProvider.notifier).setZoomLevel(zoom);
+                    },
+                    onTapDown: (d) {
+                      final box = context.findRenderObject() as RenderBox;
+                      ref
+                          .read(cameraProvider.notifier)
+                          .setFocusPoint(
+                            d,
+                            BoxConstraints(
+                              maxWidth: box.size.width,
+                              maxHeight: box.size.height,
+                            ),
+                          );
+                    },
+                    child: CameraPreview(cs.controller!),
+                  ),
 
-                    // Shutter flash
-                    FadeTransition(
-                      opacity: _shutterOpacity,
-                      child: const ColoredBox(color: Colors.white),
-                    ),
+                  // Shutter flash
+                  FadeTransition(
+                    opacity: _shutterOpacity,
+                    child: const ColoredBox(color: Colors.white),
+                  ),
 
-                    // Grid lines
-                    if (settings.showGridLines)
-                      const IgnorePointer(
-                        child: CustomPaint(
-                          painter: _GridPainter(),
-                          child: SizedBox.expand(),
-                        ),
-                      ),
-
-                    // GPS watermark overlay
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: RepaintBoundary(
-                        key: _overlayKey,
-                        child: InformationBlockWidget(
-                          position: ls.position,
-                          placemark: ls.placemark,
-                          formattedAddress: ls.address,
-                          timestamp: DateTime.now(),
-                        ),
+                  // Grid lines
+                  if (settings.showGridLines)
+                    const IgnorePointer(
+                      child: CustomPaint(
+                        painter: _GridPainter(),
+                        child: SizedBox.expand(),
                       ),
                     ),
-                  ],
-                ),
+
+                  // GPS watermark overlay
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: RepaintBoundary(
+                      key: _overlayKey,
+                      child: Consumer(
+                        builder: (context, ref, child) {
+                          final compassEvent = ref
+                              .watch(compassStreamProvider)
+                              .value;
+                          return InformationBlockWidget(
+                            position: ls.position,
+                            placemark: ls.placemark,
+                            formattedAddress: ls.address,
+                            timestamp: DateTime.now(),
+                            heading: compassEvent?.heading,
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
+          ),
 
           // ── 5. Top controls ────────────────────────────────────────────────
           Positioned(
@@ -246,60 +276,63 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
             child: SafeArea(
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                    horizontal: size.width * 0.04, vertical: 14),
+                  horizontal: size.width * 0.04,
+                  vertical: 14,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                  // Back button
-                  _CamBtn(
-                    size: btnSize,
-                    icon: Icons.arrow_back_rounded,
-                    onTap: () => context.pop(),
-                  ),
-                  Row(
-                    children: [
-                      _CamBtn(
-                        size: btnSize,
-                        icon: cs.controller!.value.flashMode == FlashMode.always
-                            ? Icons.flash_on_rounded
-                            : Icons.flash_off_rounded,
-                        onTap: () =>
-                            ref.read(cameraProvider.notifier).toggleFlash(),
-                      ),
-                      const SizedBox(width: 10),
-                      _CamBtn(
-                        size: btnSize,
-                        icon: settings.showGridLines
-                            ? Icons.grid_on_rounded
-                            : Icons.grid_off_rounded,
-                        onTap: () => ref
-                            .read(settingsProvider.notifier)
-                            .toggleGridLines(!settings.showGridLines),
-                      ),
-                      const SizedBox(width: 10),
-                      _CamBtn(
-                        size: btnSize,
-                        icon: ls.position != null
-                            ? Icons.gps_fixed_rounded
-                            : Icons.gps_not_fixed_rounded,
-                        iconColor: ls.position != null
-                            ? AppColors.gpsActive
-                            : Colors.white,
-                        onTap: () {},
-                      ),
-                      const SizedBox(width: 10),
-                      _CamBtn(
-                        size: btnSize,
-                        icon: Icons.flip_camera_ios_rounded,
-                        onTap: () =>
-                            ref.read(cameraProvider.notifier).switchCamera(),
-                      ),
-                    ],
-                  ),
-                ],
+                    // Back button
+                    _CamBtn(
+                      size: btnSize,
+                      icon: Icons.arrow_back_rounded,
+                      onTap: () => context.pop(),
+                    ),
+                    Row(
+                      children: [
+                        _CamBtn(
+                          size: btnSize,
+                          icon:
+                              cs.controller!.value.flashMode == FlashMode.always
+                              ? Icons.flash_on_rounded
+                              : Icons.flash_off_rounded,
+                          onTap: () =>
+                              ref.read(cameraProvider.notifier).toggleFlash(),
+                        ),
+                        const SizedBox(width: 10),
+                        _CamBtn(
+                          size: btnSize,
+                          icon: settings.showGridLines
+                              ? Icons.grid_on_rounded
+                              : Icons.grid_off_rounded,
+                          onTap: () => ref
+                              .read(settingsProvider.notifier)
+                              .toggleGridLines(!settings.showGridLines),
+                        ),
+                        const SizedBox(width: 10),
+                        _CamBtn(
+                          size: btnSize,
+                          icon: ls.position != null
+                              ? Icons.gps_fixed_rounded
+                              : Icons.gps_not_fixed_rounded,
+                          iconColor: ls.position != null
+                              ? AppColors.gpsActive
+                              : Colors.white,
+                          onTap: () {},
+                        ),
+                        const SizedBox(width: 10),
+                        _CamBtn(
+                          size: btnSize,
+                          icon: Icons.flip_camera_ios_rounded,
+                          onTap: () =>
+                              ref.read(cameraProvider.notifier).switchCamera(),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
           ),
 
           // ── 6. Bottom shutter area ─────────────────────────────────────────
@@ -348,8 +381,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
               right: 0,
               child: Center(
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black54,
                     borderRadius: BorderRadius.circular(20),
@@ -357,9 +392,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                   child: Text(
                     '${cs.zoomLevel.toStringAsFixed(1)}×',
                     style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600),
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -380,13 +416,21 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.error_outline_rounded,
-                      color: AppColors.error, size: 52),
+                  const Icon(
+                    Icons.error_outline_rounded,
+                    color: AppColors.error,
+                    size: 52,
+                  ),
                   const SizedBox(height: 16),
-                  Text('Camera Error\n${cs.error}',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          color: Colors.white70, fontSize: 15, height: 1.5)),
+                  Text(
+                    'Camera Error\n${cs.error}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 15,
+                      height: 1.5,
+                    ),
+                  ),
                   const SizedBox(height: 24),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -417,8 +461,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     }
     return const Scaffold(
       backgroundColor: Colors.black,
-      body: Center(
-          child: CircularProgressIndicator(color: AppColors.primary)),
+      body: Center(child: CircularProgressIndicator(color: AppColors.primary)),
     );
   }
 }
@@ -441,14 +484,6 @@ class _ShutterButton extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: const Color(0xFFF0F0F3),
-            boxShadow: [
-              BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.2),
-                  blurRadius: 16,
-                  offset: const Offset(6, 6)),
-              const BoxShadow(
-                  color: Colors.white, blurRadius: 16, offset: Offset(-6, -6)),
-            ],
             border: Border.all(color: Colors.white, width: 4),
           ),
         ),
@@ -459,22 +494,30 @@ class _ShutterButton extends StatelessWidget {
             shape: BoxShape.circle,
             color: const Color(0xFFF0F0F3),
             border: Border.all(
-                color: AppColors.primary.withValues(alpha: 0.3), width: 2),
+              color: AppColors.primary.withValues(alpha: 0.3),
+              width: 2,
+            ),
             boxShadow: [
               BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.10),
-                  blurRadius: 8,
-                  offset: const Offset(3, 3)),
+                color: Colors.black.withValues(alpha: 0.10),
+                blurRadius: 8,
+                offset: const Offset(3, 3),
+              ),
             ],
           ),
           child: isProcessing
               ? Padding(
                   padding: EdgeInsets.all(size * 0.18),
                   child: const CircularProgressIndicator(
-                      color: AppColors.primary, strokeWidth: 2.5),
+                    color: AppColors.primary,
+                    strokeWidth: 2.5,
+                  ),
                 )
-              : Icon(Icons.camera_alt_rounded,
-                  color: AppColors.primary, size: size * 0.38),
+              : Icon(
+                  Icons.camera_alt_rounded,
+                  color: AppColors.primary,
+                  size: size * 0.38,
+                ),
         ),
       ],
     );
@@ -507,8 +550,7 @@ class _CamBtn extends StatelessWidget {
           color: Colors.black38,
           border: Border.all(color: Colors.white24, width: 1),
         ),
-        child: Icon(icon,
-            color: iconColor ?? Colors.white, size: size * 0.46),
+        child: Icon(icon, color: iconColor ?? Colors.white, size: size * 0.46),
       ),
     );
   }
@@ -524,14 +566,26 @@ class _GridPainter extends CustomPainter {
       ..color = Colors.white.withValues(alpha: 0.3)
       ..strokeWidth = 0.8;
 
-    canvas.drawLine(Offset(size.width / 3, 0),
-        Offset(size.width / 3, size.height), paint);
-    canvas.drawLine(Offset(size.width * 2 / 3, 0),
-        Offset(size.width * 2 / 3, size.height), paint);
-    canvas.drawLine(Offset(0, size.height / 3),
-        Offset(size.width, size.height / 3), paint);
-    canvas.drawLine(Offset(0, size.height * 2 / 3),
-        Offset(size.width, size.height * 2 / 3), paint);
+    canvas.drawLine(
+      Offset(size.width / 3, 0),
+      Offset(size.width / 3, size.height),
+      paint,
+    );
+    canvas.drawLine(
+      Offset(size.width * 2 / 3, 0),
+      Offset(size.width * 2 / 3, size.height),
+      paint,
+    );
+    canvas.drawLine(
+      Offset(0, size.height / 3),
+      Offset(size.width, size.height / 3),
+      paint,
+    );
+    canvas.drawLine(
+      Offset(0, size.height * 2 / 3),
+      Offset(size.width, size.height * 2 / 3),
+      paint,
+    );
   }
 
   @override

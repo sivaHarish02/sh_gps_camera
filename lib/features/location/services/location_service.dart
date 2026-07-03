@@ -14,7 +14,10 @@ class LocationService {
   Future<Position?> getCurrentPosition() async {
     try {
       return await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(accuracy: LocationAccuracy.bestForNavigation));
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.bestForNavigation,
+        ),
+      );
     } catch (e) {
       return null;
     }
@@ -37,6 +40,7 @@ class LocationService {
 
   String? formatAddress(Placemark? place) {
     if (place == null) return null;
-    return '${place.street}, ${place.subLocality}, ${place.locality}, ${place.postalCode}, ${place.country}'.replaceAll(', ,', ',');
+    return '${place.street}, ${place.subLocality}, ${place.locality}, ${place.postalCode}, ${place.country}'
+        .replaceAll(', ,', ',');
   }
 }

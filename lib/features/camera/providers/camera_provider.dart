@@ -168,6 +168,8 @@ class CameraNotifier extends Notifier<CameraState> {
     
     try {
       await controller.setFlashMode(newFlashMode);
+      // Force UI rebuild by emitting a new state object
+      state = state.copyWith();
     } catch (e) {
       debugPrint('Error toggling flash: $e');
     }

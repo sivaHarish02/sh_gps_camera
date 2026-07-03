@@ -1,5 +1,6 @@
-﻿import 'dart:io';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:saver_gallery/saver_gallery.dart';
 import '../../../core/constants/app_constants.dart';
@@ -39,7 +40,9 @@ class MediaService {
   Future<File?> savePhoto(File imageFile, {bool retry = true}) async {
     try {
       final bytes = await imageFile.readAsBytes();
-      final fileName = 'IMG_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final now = DateTime.now();
+      final dateStr = DateFormat('yyyyMMdd_HHmmss').format(now);
+      final fileName = 'IMG_$dateStr.jpg';
 
       // saver_gallery inserts directly into MediaStore and triggers the media
       // scanner, so the image appears instantly in the system Gallery app.

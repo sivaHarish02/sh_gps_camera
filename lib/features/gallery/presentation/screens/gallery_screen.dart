@@ -157,7 +157,7 @@ class _GalleryTile extends StatelessWidget {
         child: Transform.scale(scale: 0.96 + value * 0.04, child: child),
       ),
       child: GestureDetector(
-        onTap: () => context.push('/viewer', extra: file),
+        onTap: () => context.push('/viewer', extra: index),
         child: Card(
           elevation: 1,
           margin: EdgeInsets.zero,
